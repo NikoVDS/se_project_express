@@ -1,8 +1,4 @@
-const {
-  invalidData,
-  notFound,
-  internalServerError,
-} = require("../utils/errors");
+const { invalidData, internalServerError } = require("../utils/errors");
 const ClothingItem = require("../models/clothingItem");
 
 const createItem = (req, res) => {
@@ -49,27 +45,14 @@ const getItem = (req, res) => {
     );
 };
 
-// const updateItem = (req, res) => {
-//   const { itemId } = req.params;
-//   const { imageUrl } = req.body;
-//   ClothingItem.findByIdAndUpdate(itemId, { $set: { imageUrl } })
-//     .orFail()
-//     .then((item) => {
-//       res.status(200).send({ data: item });
-//     })
-//     .catch((err) =>
-//       res.status(internalServerError).send({ message: err.message })
-//     );
-// }; // THIS WHOLE SECTION MIGHT BE DELETED BECAUSE I DON'T SEE A POSTMAN FILE FOR DEBUGGING IT, I WILL CHECK THE BOOTCAMP MATERIALS.
-
-const likeItem = (req, res) =>
+const likeItem = (req) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $addToSet: { likes: req.user._id } }, // add _id to the array if it's not there yet
     { new: true }
   );
 
-const dislikeItem = (req, res) =>
+const dislikeItem = (req) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $pull: { likes: req.user._id } }, // remove _id from the array
@@ -80,7 +63,7 @@ const deleteItem = (req, res) => {
   const { itemId } = req.params;
   ClothingItem.findByIdAndDelete(itemId)
     .orFail()
-    .then((item) => {
+    .then(() => {
       res.status(204).send({ message: "Item deleted successfully" });
     })
     .catch((err) =>

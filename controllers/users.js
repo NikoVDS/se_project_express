@@ -1,8 +1,4 @@
-const {
-  invalidData,
-  notFound,
-  internalServerError,
-} = require("../utils/errors");
+const { notFound, internalServerError } = require("../utils/errors");
 const User = require("../models/user");
 
 const getUsers = (req, res) => {
@@ -25,8 +21,7 @@ const createUser = (req, res) => {
     .catch((err) => {
       console.error(err);
       if (
-        err.name ===
-        "ValidationError" /* not to be confused with ValidatorError */
+        err.name === "ValidationError" // not to be confused with ValidatorError
       ) {
         return res.status(notFound).send({ message: err.message });
       }
@@ -45,9 +40,7 @@ const getUser = (req, res) => {
     })
     .catch((err) => {
       console.error(err);
-      if (err.name === "DocumentNotFoundError") {
-        return res.status(notFound).send({ message: err.message });
-      } else if (err.name === "CastError") {
+      if (err.name === "DocumentNotFoundError" || err.name === "CastError") {
         return res.status(notFound).send({ message: err.message });
       }
       return res.status(internalServerError).send({ message: err.message });
