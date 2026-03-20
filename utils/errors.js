@@ -1,15 +1,8 @@
-const invalidData = (res, message) => {
-  res.status(400).send({ message });
-};
+const invalidData = 400;
 
-const notFound = (req, res) => {
-  res.status(404).send({ message: "Requested resource not found" });
-};
+const notFound = 404;
 
-const internalServerError = (err, req, res) => {
-  console.error(err);
-  res.status(500).send({ message: "An internal server error occurred" });
-};
+const internalServerError = 500;
 
 module.exports = {
   invalidData,

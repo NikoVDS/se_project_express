@@ -1,4 +1,8 @@
-const { notFound, internalServerError } = require("../utils/errors");
+const {
+  notFound,
+  internalServerError,
+  invalidData,
+} = require("../utils/errors");
 const User = require("../models/user");
 
 const getUsers = (req, res) => {
@@ -8,7 +12,9 @@ const getUsers = (req, res) => {
     })
     .catch((err) => {
       console.error(err);
-      return res.status(internalServerError).send({ message: err.message });
+      return res
+        .status(internalServerError)
+        .send({ message: "Internal server error" }); // In this line, rather than sending the error message, we send a generic message to avoid exposing sensitive information about the server's internals.
     });
 };
 
@@ -23,18 +29,18 @@ const createUser = (req, res) => {
       if (
         err.name === "ValidationError" // not to be confused with ValidatorError
       ) {
-        return res.status(notFound).send({ message: err.message });
+        return res.status(invalidData).send({ message: err.message });
       }
-      return res.status(internalServerError).send({ message: err.message });
+      return res
+        .status(internalServerError)
+        .send({ message: "Internal server error" });
     });
 };
 
 const getUser = (req, res) => {
   const { userId } = req.params;
   User.findById(userId)
-    .orFail(() => {
-      throw new Error("User not found");
-    })
+    .orFail()
     .then((user) => {
       res.status(200).send(user);
     })

@@ -12,14 +12,17 @@ mongoose
   })
   .catch(console.error); // Here you could also do: .catch((err) => console.error(err));
 
-app.use(express.json());
-app.use("/", mainRouter);
-
 app.use((req, res, next) => {
   req.user = {
     _id: "69b7f64f032d5c33058d28c8", // paste the _id of the test user created in the previous step
   };
   next();
+}); // This piece of (middleware) function has to go before the routes, otherwise req.user won't be available in the controllers.
+
+app.use(express.json());
+app.use("/", mainRouter);
+app.use("*", (req, res) => {
+  res.status(404).send({ message: "Requested resource not found" });
 });
 
 app.listen(PORT, () => {

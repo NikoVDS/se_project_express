@@ -1,10 +1,14 @@
-const { invalidData, internalServerError } = require("../utils/errors");
+const {
+  invalidData,
+  internalServerError,
+  notFound,
+} = require("../utils/errors");
 const ClothingItem = require("../models/clothingItem");
 
 const createItem = (req, res) => {
   console.log(req.user._id);
   const { name, weather, imageUrl } = req.body;
-  ClothingItem.create({ name, weather, imageUrl })
+  ClothingItem.create({ name, weather, imageUrl, owner: req.user._id })
     .then((item) => {
       res.status(201).send(item);
     })
@@ -40,24 +44,52 @@ const getItem = (req, res) => {
   ClothingItem.findById(itemId)
     .orFail()
     .then((item) => res.status(200).send(item))
-    .catch((err) =>
-      res.status(internalServerError).send({ message: err.message })
-    );
+    .catch((err) => {
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "CastError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res.status(internalServerError).send({ message: err.message });
+      }
+    });
 };
 
-const likeItem = (req) =>
+const likeItem = (req, res) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $addToSet: { likes: req.user._id } }, // add _id to the array if it's not there yet
     { new: true }
-  );
+  )
+    .orFail()
+    .then((item) => res.status(200).send(item))
+    .catch((err) => {
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "CastError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res.status(internalServerError).send({ message: err.message });
+      }
+    });
 
-const dislikeItem = (req) =>
+const dislikeItem = (req, res) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $pull: { likes: req.user._id } }, // remove _id from the array
     { new: true }
-  );
+  )
+    .orFail()
+    .then((item) => res.status(200).send(item))
+    .catch((err) => {
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "CastError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res.status(internalServerError).send({ message: err.message });
+      }
+    });
 
 const deleteItem = (req, res) => {
   const { itemId } = req.params;
