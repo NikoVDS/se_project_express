@@ -20,28 +20,31 @@ const createItem = (req, res) => {
       ) {
         return res.status(invalidData).send({ message: err.message });
       }
-      return res.status(internalServerError).send({ message: err.message });
+      return res
+        .status(internalServerError)
+        .send({ message: "An error has occurred on the server" });
     });
 };
 
 const getItems = (req, res) => {
   ClothingItem.find({})
-    .orFail() // .orFail() is mostly used with .find or .findById methods to throw an error if no documents are found.
+    .then((items) => res.status(200).send(items))
+    .catch((err) =>
+      res
+        .status(internalServerError)
+        .send({ message: "An error has occurred on the server" })
+    );
+};
+
+const getItem = (req, res) => {
+  const { itemId } = req.params;
+  ClothingItem.findById(itemId) // .orFail() is mostly used with .findById methods to throw an error if no matching documents are found.
     // You can also pass a custom function to .orFail() like so:
     /* .orFail(() => {
   const error = new Error("Item ID not found");
   error.statusCode = 404;
   throw error; // Remember to throw an error so .catch handles it instead of .then
 }) */
-    .then((items) => res.status(200).send(items))
-    .catch((err) =>
-      res.status(internalServerError).send({ message: err.message })
-    );
-};
-
-const getItem = (req, res) => {
-  const { itemId } = req.params;
-  ClothingItem.findById(itemId)
     .orFail()
     .then((item) => res.status(200).send(item))
     .catch((err) => {
@@ -50,7 +53,9 @@ const getItem = (req, res) => {
       } else if (err.name === "CastError") {
         res.status(invalidData).send({ message: err.message });
       } else {
-        res.status(internalServerError).send({ message: err.message });
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
       }
     });
 };
@@ -69,7 +74,9 @@ const likeItem = (req, res) =>
       } else if (err.name === "CastError") {
         res.status(invalidData).send({ message: err.message });
       } else {
-        res.status(internalServerError).send({ message: err.message });
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
       }
     });
 
@@ -87,7 +94,9 @@ const dislikeItem = (req, res) =>
       } else if (err.name === "CastError") {
         res.status(invalidData).send({ message: err.message });
       } else {
-        res.status(internalServerError).send({ message: err.message });
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
       }
     });
 
@@ -96,11 +105,19 @@ const deleteItem = (req, res) => {
   ClothingItem.findByIdAndDelete(itemId)
     .orFail()
     .then(() => {
-      res.status(204).send({ message: "Item deleted successfully" });
+      res.status(200).send({ message: "Item deleted successfully" });
     })
-    .catch((err) =>
-      res.status(internalServerError).send({ message: err.message })
-    );
+    .catch((err) => {
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "CastError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
+      }
+    });
 };
 
 module.exports = {

@@ -14,7 +14,7 @@ const getUsers = (req, res) => {
       console.error(err);
       return res
         .status(internalServerError)
-        .send({ message: "Internal server error" }); // In this line, rather than sending the error message, we send a generic message to avoid exposing sensitive information about the server's internals.
+        .send({ message: "An error has occurred on the server" }); // In this line, rather than sending the error message, we send a generic message to avoid exposing sensitive information about the server's internals.
     });
 };
 
@@ -33,7 +33,7 @@ const createUser = (req, res) => {
       }
       return res
         .status(internalServerError)
-        .send({ message: "Internal server error" });
+        .send({ message: "An error has occurred on the server" });
     });
 };
 
@@ -45,11 +45,15 @@ const getUser = (req, res) => {
       res.status(200).send(user);
     })
     .catch((err) => {
-      console.error(err);
-      if (err.name === "DocumentNotFoundError" || err.name === "CastError") {
-        return res.status(notFound).send({ message: err.message });
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "CastError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
       }
-      return res.status(internalServerError).send({ message: err.message });
     });
 };
 
