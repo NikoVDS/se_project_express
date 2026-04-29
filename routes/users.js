@@ -1,8 +1,18 @@
 const router = require("express").Router();
-const { getUsers, createUser, getUser } = require("../controllers/users");
+const {
+  getUsers,
+  createUser,
+  getUser,
+  loginUser,
+  getCurrentUser,
+
+  createUserWithHashedPassword,
+} = require("../controllers/users");
 
 router.get("/", getUsers);
-router.get("/:userId", getUser);
+router.get("/users/me", getCurrentUser);
 router.post("/", createUser);
+router.post("/signin", loginUser);
+router.post("/signup", createUserWithHashedPassword);
 
 module.exports = router;

@@ -3,7 +3,25 @@ const {
   internalServerError,
   invalidData,
 } = require("../utils/errors");
+const bcrypt = require("bcryptjs");
 const User = require("../models/user");
+const jwt = require("jsonwebtoken");
+
+const loginUser = (req, res) => {
+  const { email, password } = req.body;
+  return User.findUserByCredentials(email, password)
+    .then((user) => {
+      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+        // In a production environment, you should use a strong secret key and store it securely, such as in environment variables or a secrets manager. The token is set to expire in 7 days, which is a common practice for balancing security and user convenience.
+        expiresIn: "7d",
+      });
+      res.status(200).send({ message: "Login successful", user, token });
+    })
+    .catch((err) => {
+      console.error(err);
+      res.status(401).send({ message: "Invalid email or password" });
+    });
+};
 
 const getUsers = (req, res) => {
   User.find({})
@@ -19,8 +37,15 @@ const getUsers = (req, res) => {
 };
 
 const createUser = (req, res) => {
-  const { name, avatar } = req.body;
-  User.create({ name, avatar })
+  bcrypt.hash(req.body.password, 10).then((hash) => {
+    req.body.password = hash;
+    createUserWithHashedPassword(req, res);
+  });
+};
+
+const createUserWithHashedPassword = (req, res) => {
+  const { name, avatar, email, password } = req.body;
+  User.create({ name, avatar, email, password })
     .then((user) => {
       res.status(201).send(user);
     })
@@ -30,6 +55,8 @@ const createUser = (req, res) => {
         err.name === "ValidationError" // not to be confused with ValidatorError
       ) {
         return res.status(invalidData).send({ message: err.message });
+      } else if (email && err.code === 11000) {
+        return res.status(409).send({ message: "Email already exists" });
       }
       return res
         .status(internalServerError)
@@ -37,9 +64,8 @@ const createUser = (req, res) => {
     });
 };
 
-const getUser = (req, res) => {
-  const { userId } = req.params;
-  User.findById(userId)
+const getCurrentUser = (req, res) => {
+  User.findById(req.user._id)
     .orFail()
     .then((user) => {
       res.status(200).send(user);
@@ -57,4 +83,34 @@ const getUser = (req, res) => {
     });
 };
 
-module.exports = { getUsers, createUser, getUser };
+const updateUser = (req, res) => {
+  const { name, avatar } = req.body;
+  User.findByIdAndUpdate(
+    req.user._id,
+    { name, avatar },
+    { new: true, runValidators: true }
+  )
+    .orFail()
+    .then((user) => {
+      res.status(200).send(user);
+    })
+    .catch((err) => {
+      if (err.name === "DocumentNotFoundError") {
+        res.status(notFound).send({ message: err.message });
+      } else if (err.name === "ValidationError") {
+        res.status(invalidData).send({ message: err.message });
+      } else {
+        res
+          .status(internalServerError)
+          .send({ message: "An error has occurred on the server" });
+      }
+    });
+};
+
+module.exports = {
+  getUsers,
+  createUser,
+  loginUser,
+  getCurrentUser,
+  createUserWithHashedPassword,
+};

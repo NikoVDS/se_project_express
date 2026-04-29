@@ -101,6 +101,11 @@ const dislikeItem = (req, res) =>
     });
 
 const deleteItem = (req, res) => {
+  if (req.user._id != req.params.itemId) {
+    return res
+      .status(403)
+      .send({ message: "You are not the owner of this item" });
+  }
   const { itemId } = req.params;
   ClothingItem.findByIdAndDelete(itemId)
     .orFail()
