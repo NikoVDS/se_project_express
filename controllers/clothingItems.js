@@ -2,6 +2,7 @@ const {
   invalidData,
   internalServerError,
   notFound,
+  forbiddenError,
 } = require("../utils/errors");
 const ClothingItem = require("../models/clothingItem");
 
@@ -101,13 +102,13 @@ const dislikeItem = (req, res) =>
     });
 
 const deleteItem = (req, res) => {
-  if (req.user._id != req.params.itemId) {
-    return res
-      .status(403)
-      .send({ message: "You are not the owner of this item" });
-  }
   const { itemId } = req.params;
-  ClothingItem.findByIdAndDelete(itemId)
+  if (item.owner.toString() !== req.user._id) {
+    return res
+      .status(forbiddenError)
+      .send({ message: "You can only delete your own items" });
+  }
+  return ClothingItem.findByIdAndDelete(itemId)
     .orFail()
     .then(() => {
       res.status(200).send({ message: "Item deleted successfully" });
