@@ -17,7 +17,7 @@ const loginUser = (req, res) => {
         // In a production environment, you should use a strong secret key and store it securely, such as in environment variables or a secrets manager. The token is set to expire in 7 days, which is a common practice for balancing security and user convenience.
         expiresIn: "7d",
       });
-      res.status(200).send({ message: "Login successful", user, token });
+      res.status(200).send({ message: "Login successful", token });
     })
     .catch((err) => {
       console.error(err);
@@ -51,6 +51,8 @@ const createUserWithHashedPassword = (req, res) => {
   const { name, avatar, email, password } = req.body;
   User.create({ name, avatar, email, password })
     .then((user) => {
+      const userObj = user.toObject();
+      delete userObj.password; // This line removes the password field from the user object before sending it in the response, ensuring that the hashed password is not exposed to the client.
       res.status(201).send(user);
     })
     .catch((err) => {

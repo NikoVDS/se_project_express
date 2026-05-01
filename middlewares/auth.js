@@ -1,14 +1,30 @@
 const jwt = require("jsonwebtoken");
 
-const auth = (req, res, next) => {
-  const { authorization } = req.headers;
-  if (!authorization || !authorization.startsWith("Bearer ")) {
-    return res
-      .status(401)
-      .send({ message: "Authorization header is missing or malformed" });
-  }
+const handleAuthError = (res) => {
+  res.status(401).send({ message: "Authorization Error" });
 };
 
-const token = authorization.replace("Bearer ", "");
+const extractBearerToken = (header) => {
+  return header.replace("Bearer ", "");
+};
 
-const payload = jwt.verify(token, process.env.JWT_SECRET);
+module.exports = (req, res, next) => {
+  const { authorization } = req.headers;
+
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    return handleAuthError(res);
+  }
+
+  const token = extractBearerToken(authorization);
+  let payload;
+
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (err) {
+    return handleAuthError(res);
+  }
+
+  req.user = payload; // adding the payload to the Request object
+
+  next(); // passing the request further along
+};

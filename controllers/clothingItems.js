@@ -103,15 +103,17 @@ const dislikeItem = (req, res) =>
 
 const deleteItem = (req, res) => {
   const { itemId } = req.params;
-  if (item.owner.toString() !== req.user._id) {
-    return res
-      .status(forbiddenError)
-      .send({ message: "You can only delete your own items" });
-  }
-  return ClothingItem.findByIdAndDelete(itemId)
+  ClothingItem.findByIdAndDelete(itemId)
     .orFail()
-    .then(() => {
-      res.status(200).send({ message: "Item deleted successfully" });
+    .then((item) => {
+      if (!item.owner.equals(req.user._id)) {
+        return res
+          .status(forbiddenError)
+          .send({ message: "You can only delete your own items" });
+      }
+      return ClothingItem.deleteOne({ _id: itemId }).then(() =>
+        res.status(200).send(item)
+      );
     })
     .catch((err) => {
       if (err.name === "DocumentNotFoundError") {
