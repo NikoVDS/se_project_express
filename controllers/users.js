@@ -8,12 +8,13 @@ const {
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
 const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../utils/config");
 
 const loginUser = (req, res) => {
   const { email, password } = req.body;
   return User.findUserByCredentials(email, password)
     .then((user) => {
-      const token = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
+      const token = jwt.sign({ _id: user._id }, JWT_SECRET, {
         // In a production environment, you should use a strong secret key and store it securely, such as in environment variables or a secrets manager. The token is set to expire in 7 days, which is a common practice for balancing security and user convenience.
         expiresIn: "7d",
       });
@@ -41,19 +42,21 @@ const getUsers = (req, res) => {
 };
 
 const createUser = (req, res) => {
-  bcrypt.hash(req.body.password, 10).then((hash) => {
-    req.body.password = hash;
-    createUserWithHashedPassword(req, res);
-  });
-};
-
-const createUserWithHashedPassword = (req, res) => {
   const { name, avatar, email, password } = req.body;
+  if (!req.body.password || !req.body.email) {
+    return res.status(invalidData).send({ message: "Missing required fields" });
+  }
   User.create({ name, avatar, email, password })
+    .then(
+      bcrypt.hash(req.body.password, 10).then((hash) => {
+        req.body.password = hash;
+        createUser(req, res);
+      })
+    )
     .then((user) => {
       const userObj = user.toObject();
       delete userObj.password; // This line removes the password field from the user object before sending it in the response, ensuring that the hashed password is not exposed to the client.
-      res.status(201).send(user);
+      res.status(201).send(userObj);
     })
     .catch((err) => {
       console.error(err);
@@ -120,6 +123,5 @@ module.exports = {
   createUser,
   loginUser,
   getCurrentUser,
-  createUserWithHashedPassword,
   updateUser,
 };

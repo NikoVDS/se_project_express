@@ -16,3 +16,5 @@ Before committing your code, make sure you edit the file `sprint.txt` in the roo
 
 The project makes use of Express.js, MongoDB and Mongoose for keeping records in a database and it also uses ESLint. Basically it allows the user to
 type in the type of garment they will wear and adds it to a database to be futurely sorted out in the front-end.
+
+WILL RECORD VIDEO PITCH ONCE EVERYTHING ELSE IS WORKING LINK WILL GO HERE!!!
