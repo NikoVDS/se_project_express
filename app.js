@@ -14,6 +14,8 @@ mongoose
   })
   .catch(console.error); // Here you could also do: .catch((err) => console.error(err));
 
+app.use(cors());
+
 app.use(express.json());
 app.use("/", mainRouter);
 
