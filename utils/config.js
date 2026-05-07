@@ -1,4 +1,4 @@
-//config.js
+// config.js
 
 const JWT_SECRET = "dev-secret";
 

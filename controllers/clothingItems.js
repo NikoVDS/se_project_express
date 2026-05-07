@@ -30,11 +30,12 @@ const createItem = (req, res) => {
 const getItems = (req, res) => {
   ClothingItem.find({})
     .then((items) => res.status(200).send(items))
-    .catch((err) =>
+    .catch((err) => {
+      console.error(err);
       res
         .status(internalServerError)
-        .send({ message: "An error has occurred on the server" })
-    );
+        .send({ message: "An error has occurred on the server" });
+    });
 };
 
 const getItem = (req, res) => {

@@ -1,17 +1,22 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
 const {
   notFound,
   internalServerError,
   invalidData,
-  unauthorizedError,
   conflictError,
 } = require("../utils/errors");
-const bcrypt = require("bcryptjs");
 const User = require("../models/user");
-const jwt = require("jsonwebtoken");
 const { JWT_SECRET } = require("../utils/config");
 
 const loginUser = (req, res) => {
   const { email, password } = req.body;
+  if (!email || !password) {
+    return res
+      .status(invalidData)
+      .send({ message: "Email and password are required" });
+  }
   return User.findUserByCredentials(email, password)
     .then((user) => {
       const token = jwt.sign({ _id: user._id }, JWT_SECRET, {
@@ -23,8 +28,8 @@ const loginUser = (req, res) => {
     .catch((err) => {
       console.error(err);
       res
-        .status(unauthorizedError)
-        .send({ message: "Invalid email or password" });
+        .status(internalServerError)
+        .send({ message: "An error has occurred on the server" });
     });
 };
 
@@ -43,28 +48,20 @@ const getUsers = (req, res) => {
 
 const createUser = (req, res) => {
   const { name, avatar, email, password } = req.body;
-  if (!req.body.password || !req.body.email) {
-    return res.status(invalidData).send({ message: "Missing required fields" });
-  }
-  User.create({ name, avatar, email, password })
-    .then(
-      bcrypt.hash(req.body.password, 10).then((hash) => {
-        req.body.password = hash;
-        createUser(req, res);
-      })
-    )
+
+  bcrypt
+    .hash(password, 10)
+    .then((hash) => User.create({ name, avatar, email, password: hash }))
     .then((user) => {
       const userObj = user.toObject();
-      delete userObj.password; // This line removes the password field from the user object before sending it in the response, ensuring that the hashed password is not exposed to the client.
+      delete userObj.password;
       res.status(201).send(userObj);
     })
     .catch((err) => {
-      console.error(err);
-      if (
-        err.name === "ValidationError" // not to be confused with ValidatorError
-      ) {
+      if (err.name === "ValidationError") {
         return res.status(invalidData).send({ message: err.message });
-      } else if (email && err.code === 11000) {
+      }
+      if (err.code === 11000) {
         return res
           .status(conflictError)
           .send({ message: "Email already exists" });
