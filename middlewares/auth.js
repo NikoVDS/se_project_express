@@ -4,9 +4,7 @@ const handleAuthError = (res) => {
   res.status(401).send({ message: "Authorization Error" });
 };
 
-const extractBearerToken = (header) => {
-  return header.replace("Bearer ", "");
-};
+const extractBearerToken = (header) => header.replace("Bearer ", "");
 
 const { JWT_SECRET } = require("../utils/config");
 
@@ -29,4 +27,6 @@ module.exports = (req, res, next) => {
   req.user = payload; // adding the payload to the Request object
 
   next(); // passing the request further along
+
+  return null; // to satisfy the linter
 };
