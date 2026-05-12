@@ -27,15 +27,15 @@ const loginUser = (req, res) => {
     })
     .catch((err) => {
       console.error(err);
+      if (err.message === "Invalid email or password") {
+        return res
+          .status(invalidData)
+          .send({ message: "Incorrect email or password" });
+      }
+      return res.status(internalServerError).send({
+        message: "An error has occurred on the server",
+      });
     });
-  if (err.message === "Invalid email or password") {
-    return res
-      .status(invalidData)
-      .send({ message: "Incorrect email or password" });
-  }
-  return res.status(internalServerError).send({
-    message: "An error has occurred on the server",
-  });
 };
 
 const getUsers = (req, res) => {
