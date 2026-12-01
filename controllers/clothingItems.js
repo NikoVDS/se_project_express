@@ -1,131 +1,129 @@
 const {
-  invalidData,
-  internalServerError,
-  notFound,
-  forbiddenError,
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
 } = require("../utils/errors");
+
 const ClothingItem = require("../models/clothingItem");
 
-const createItem = (req, res) => {
-  console.log(req.user._id);
+const createItem = (req, res, next) => {
   const { name, weather, imageUrl } = req.body;
-  ClothingItem.create({ name, weather, imageUrl, owner: req.user._id })
+
+  ClothingItem.create({
+    name,
+    weather,
+    imageUrl,
+    owner: req.user._id,
+  })
     .then((item) => {
       res.status(201).send(item);
     })
     .catch((err) => {
-      console.error(err);
-      if (
-        err.name ===
-        "ValidationError" /* not to be confused with ValidatorError */
-      ) {
-        return res.status(invalidData).send({ message: err.message });
+      if (err.name === "ValidationError") {
+        return next(new BadRequestError(err.message));
       }
-      return res
-        .status(internalServerError)
-        .send({ message: "An error has occurred on the server" });
+
+      return next(err);
     });
 };
 
-const getItems = (req, res) => {
+const getItems = (req, res, next) => {
   ClothingItem.find({})
     .then((items) => res.status(200).send(items))
-    .catch((err) => {
-      console.error(err);
-      res
-        .status(internalServerError)
-        .send({ message: "An error has occurred on the server" });
-    });
+    .catch((err) => next(err));
 };
 
-const getItem = (req, res) => {
+const getItem = (req, res, next) => {
   const { itemId } = req.params;
-  ClothingItem.findById(itemId) // .orFail() is mostly used with .findById methods to throw an error if no matching documents are found.
-    // You can also pass a custom function to .orFail() like so:
-    /* .orFail(() => {
-  const error = new Error("Item ID not found");
-  error.statusCode = 404;
-  throw error; // Remember to throw an error so .catch handles it instead of .then
-}) */
+
+  ClothingItem.findById(itemId)
     .orFail()
     .then((item) => res.status(200).send(item))
     .catch((err) => {
       if (err.name === "DocumentNotFoundError") {
-        res.status(notFound).send({ message: err.message });
-      } else if (err.name === "CastError") {
-        res.status(invalidData).send({ message: err.message });
-      } else {
-        res
-          .status(internalServerError)
-          .send({ message: "An error has occurred on the server" });
+        return next(new NotFoundError("Item not found"));
       }
+
+      if (err.name === "CastError") {
+        return next(
+          new BadRequestError("The id string is in an invalid format")
+        );
+      }
+
+      return next(err);
     });
 };
 
-const likeItem = (req, res) =>
+const likeItem = (req, res, next) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
-    { $addToSet: { likes: req.user._id } }, // add _id to the array if it's not there yet
+    { $addToSet: { likes: req.user._id } },
     { new: true }
   )
     .orFail()
     .then((item) => res.status(200).send(item))
     .catch((err) => {
       if (err.name === "DocumentNotFoundError") {
-        res.status(notFound).send({ message: err.message });
-      } else if (err.name === "CastError") {
-        res.status(invalidData).send({ message: err.message });
-      } else {
-        res
-          .status(internalServerError)
-          .send({ message: "An error has occurred on the server" });
+        return next(new NotFoundError("Item not found"));
       }
+
+      if (err.name === "CastError") {
+        return next(
+          new BadRequestError("The id string is in an invalid format")
+        );
+      }
+
+      return next(err);
     });
 
-const dislikeItem = (req, res) =>
+const dislikeItem = (req, res, next) =>
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
-    { $pull: { likes: req.user._id } }, // remove _id from the array
+    { $pull: { likes: req.user._id } },
     { new: true }
   )
     .orFail()
     .then((item) => res.status(200).send(item))
     .catch((err) => {
       if (err.name === "DocumentNotFoundError") {
-        res.status(notFound).send({ message: err.message });
-      } else if (err.name === "CastError") {
-        res.status(invalidData).send({ message: err.message });
-      } else {
-        res
-          .status(internalServerError)
-          .send({ message: "An error has occurred on the server" });
+        return next(new NotFoundError("Item not found"));
       }
+
+      if (err.name === "CastError") {
+        return next(
+          new BadRequestError("The id string is in an invalid format")
+        );
+      }
+
+      return next(err);
     });
 
-const deleteItem = (req, res) => {
+const deleteItem = (req, res, next) => {
   const { itemId } = req.params;
+
   ClothingItem.findById(itemId)
     .orFail()
     .then((item) => {
       if (!item.owner.equals(req.user._id)) {
-        return res
-          .status(forbiddenError)
-          .send({ message: "You can only delete your own items" });
+        throw new ForbiddenError("You can only delete your own items");
       }
+
       return ClothingItem.deleteOne({ _id: itemId }).then(() =>
         res.status(200).send(item)
       );
     })
     .catch((err) => {
       if (err.name === "DocumentNotFoundError") {
-        res.status(notFound).send({ message: err.message });
-      } else if (err.name === "CastError") {
-        res.status(invalidData).send({ message: err.message });
-      } else {
-        res
-          .status(internalServerError)
-          .send({ message: "An error has occurred on the server" });
+        return next(new NotFoundError("Item not found"));
       }
+
+      if (err.name === "CastError") {
+        return next(
+          new BadRequestError("The id string is in an invalid format")
+        );
+      }
+
+      return next(err);
     });
 };
 

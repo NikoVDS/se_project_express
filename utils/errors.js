@@ -1,20 +1,47 @@
-const invalidData = 400;
+class BadRequestError extends Error {
+  constructor(message = "Bad Request") {
+    super(message);
+    this.statusCode = 400;
+    this.name = "BadRequestError";
+  }
+}
 
-const notFound = 404;
+class UnauthorizedError extends Error {
+  constructor(message = "Unauthorized") {
+    super(message);
+    this.statusCode = 401;
+    this.name = "UnauthorizedError";
+  }
+}
 
-const internalServerError = 500;
+class ForbiddenError extends Error {
+  constructor(message = "Forbidden") {
+    super(message);
+    this.statusCode = 403;
+    this.name = "ForbiddenError";
+  }
+}
 
-const forbiddenError = 403;
+class NotFoundError extends Error {
+  constructor(message = "Not Found") {
+    super(message);
+    this.statusCode = 404;
+    this.name = "NotFoundError";
+  }
+}
 
-const unauthorizedError = 401;
-
-const conflictError = 409;
+class ConflictError extends Error {
+  constructor(message = "Conflict") {
+    super(message);
+    this.statusCode = 409;
+    this.name = "ConflictError";
+  }
+}
 
 module.exports = {
-  invalidData,
-  notFound,
-  internalServerError,
-  forbiddenError,
-  unauthorizedError,
-  conflictError,
+  BadRequestError,
+  UnauthorizedError,
+  ForbiddenError,
+  NotFoundError,
+  ConflictError,
 };

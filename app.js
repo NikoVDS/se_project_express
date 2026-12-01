@@ -1,4 +1,8 @@
+require("dotenv").config();
+
 const express = require("express");
+const { errors } = require("celebrate");
+const { requestLogger, errorLogger } = require("./middlewares/logger");
 const mongoose = require("mongoose");
 
 const app = express();
@@ -7,6 +11,8 @@ const cors = require("cors");
 const mainRouter = require("./routes/index");
 
 const { PORT = 3001 } = process.env;
+
+const errorHandler = require("./middlewares/error-handler");
 
 mongoose
   .connect("mongodb://127.0.0.1:27017/wtwr_db")
@@ -17,8 +23,16 @@ mongoose
 
 app.use(cors());
 
+app.use(requestLogger);
+
 app.use(express.json());
 app.use("/", mainRouter);
+
+app.use(errorLogger);
+
+app.use(errors());
+
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
