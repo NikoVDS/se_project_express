@@ -3,6 +3,11 @@ const router = require("express").Router();
 const auth = require("../middlewares/auth");
 
 const {
+  validateCardBody,
+  validateCardId,
+} = require("../middlewares/validation");
+
+const {
   createItem,
   getItems,
   deleteItem,
@@ -11,10 +16,11 @@ const {
   dislikeItem,
 } = require("../controllers/clothingItems");
 
-router.post("/", auth, createItem);
+router.post("/", auth, validateCardBody, createItem);
 router.get("/", getItems);
-router.delete("/:itemId", auth, deleteItem);
-router.get("/:itemId", getItem);
-router.put("/:itemId/likes", auth, likeItem);
-router.delete("/:itemId/likes", auth, dislikeItem);
+router.delete("/:itemId", auth, validateCardId, deleteItem);
+router.get("/:itemId", validateCardId, getItem);
+router.put("/:itemId/likes", auth, validateCardId, likeItem);
+router.delete("/:itemId/likes", auth, validateCardId, dislikeItem);
+
 module.exports = router;

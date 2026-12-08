@@ -1,11 +1,15 @@
 const router = require("express").Router();
+
 const { getCurrentUser, updateUser } = require("../controllers/users");
+
 const auth = require("../middlewares/auth");
 
-// router.get("/", getUsers);
+const { validateUserUpdate } = require("../middlewares/validation");
+
+// Get current user's profile
 router.get("/me", auth, getCurrentUser);
-// router.post("/", createUser);
-router.patch("/me", auth, updateUser); // For understanding purposes, here, both "/me" routes require authentication to perform these operations
-// update and get user because only signed up users can update their profile and get their profile information.
+
+// Update current user's profile
+router.patch("/me", auth, validateUserUpdate, updateUser);
 
 module.exports = router;

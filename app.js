@@ -2,11 +2,12 @@ require("dotenv").config();
 
 const express = require("express");
 const { errors } = require("celebrate");
-const { requestLogger, errorLogger } = require("./middlewares/logger");
 const mongoose = require("mongoose");
 
 const app = express();
 const cors = require("cors");
+
+const { requestLogger, errorLogger } = require("./middlewares/logger");
 
 const mainRouter = require("./routes/index");
 

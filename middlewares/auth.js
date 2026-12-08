@@ -1,18 +1,15 @@
 const jwt = require("jsonwebtoken");
 
-const handleAuthError = (res) => {
-  res.status(401).send({ message: "Authorization Error" });
-};
+const { JWT_SECRET } = require("../utils/config");
+const UnauthorizedError = require("../utils/UnauthorizedError");
 
 const extractBearerToken = (header) => header.replace("Bearer ", "");
-
-const { JWT_SECRET } = require("../utils/config");
 
 module.exports = (req, res, next) => {
   const { authorization } = req.headers;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
-    return handleAuthError(res);
+    return next(new UnauthorizedError("Authorization Error"));
   }
 
   const token = extractBearerToken(authorization);
@@ -21,12 +18,10 @@ module.exports = (req, res, next) => {
   try {
     payload = jwt.verify(token, JWT_SECRET);
   } catch (err) {
-    return handleAuthError(res);
+    return next(new UnauthorizedError("Authorization Error"));
   }
 
-  req.user = payload; // adding the payload to the Request object
+  req.user = payload;
 
-  next(); // passing the request further along
-
-  return null; // to satisfy the linter
+  return next();
 };
