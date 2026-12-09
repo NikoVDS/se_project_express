@@ -1,10 +1,10 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const BadRequestError = require("../utils/BadRequestError");
-const UnauthorizedError = require("../utils/UnauthorizedError");
-const NotFoundError = require("../utils/NotFoundError");
-const ConflictError = require("../utils/ConflictError");
+const { BadRequestError } = require("../utils/BadRequestError");
+const { UnauthorizedError } = require("../utils/UnauthorizedError");
+const { NotFoundError } = require("../utils/NotFoundError");
+const { ConflictError } = require("../utils/ConflictError");
 
 const User = require("../models/user");
 const { JWT_SECRET } = require("../utils/config");

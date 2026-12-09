@@ -10,7 +10,7 @@ const {
   validateUserBody,
 } = require("../middlewares/validation");
 
-const NotFoundError = require("../utils/NotFoundError");
+const { NotFoundError } = require("../utils/NotFoundError");
 
 router.use("/users", userRouter);
 router.use("/items", clothingItem);
